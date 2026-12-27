@@ -42,7 +42,9 @@ function M.new(params, ...)
   local logPatterns = logging.buildLogPatterns(params.logPatterns, params.logPattern)
 
   return logging.new( function(self, level, message)
-    io[destination]:write(prepareLogMsg(logPatterns[level], logging.date(timestampPattern), level, message))
+    local stream = io[destination]
+    stream:write(prepareLogMsg(logPatterns[level], logging.date(timestampPattern), level, message))
+    stream:flush()
     return true
   end, startLevel)
 end
