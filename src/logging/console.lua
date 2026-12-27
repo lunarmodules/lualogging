@@ -12,19 +12,6 @@ local logging = require"logging"
 local prepareLogMsg = logging.prepareLogMsg
 
 
-local buffer_mode do
-  local dir_separator = _G.package.config:sub(1,1)
-  local is_windows = dir_separator == '\\'
-  if is_windows then
-    -- Windows does not support "line" buffered mode, see
-    -- https://github.com/lunarmodules/lualogging/pull/9
-    buffer_mode = "no"
-  else
-    buffer_mode = "line"
-  end
-end
-
-
 local destinations = setmetatable({
   stdout = "stdout",
   stderr = "stderr",
@@ -54,10 +41,10 @@ function M.new(params, ...)
   local destination = destinations[params.destination]
   local logPatterns = logging.buildLogPatterns(params.logPatterns, params.logPattern)
 
-  io[destination]:setvbuf(buffer_mode)
-
   return logging.new( function(self, level, message)
-    io[destination]:write(prepareLogMsg(logPatterns[level], logging.date(timestampPattern), level, message))
+    local stream = io[destination]
+    stream:write(prepareLogMsg(logPatterns[level], logging.date(timestampPattern), level, message))
+    stream:flush()
     return true
   end, startLevel)
 end
